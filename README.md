@@ -4,6 +4,9 @@ A tiny regression harness for the facts your AI agents keep getting wrong about 
 
 No dependencies. One file. Python 3.8+ and `git`.
 
+The story behind it, including the hole a reviewer found in the first release:
+[The cheapest AI eval: questions whose answers your repo recomputes](https://dev.to/noppadonb/the-cheapest-ai-eval-questions-whose-answers-your-repo-recomputes-4mce)
+
 ---
 
 ## Why this exists
