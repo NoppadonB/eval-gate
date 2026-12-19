@@ -5,27 +5,34 @@ tags: ai, testing, git, productivity
 canonical_url: https://github.com/NoppadonB/eval-gate
 ---
 
-I run a lot of coding agents. Over the last few months the single most expensive failure
-has not been bad code. It has been **a confident answer to a question the evidence could
-not settle** — and me believing it, because it arrived in the same calm tone as every
-correct answer.
+I run a lot of coding agents — enough of them that they file tickets to each other. Over
+the last few months the single most expensive failure has not been bad code. It has been
+**a confident answer to a question the evidence could not settle**, delivered in the same
+calm tone as every correct answer.
 
-Three examples from my own logs, all within one week:
+Three examples from my own logs:
 
-- An agent reported a folder's last activity from the file's modification time. The file
+- An agent reported a folder's last activity from the file's modification time. That file
   is rewritten on every message, so the mtime described *the last write*, not the work.
   The conclusion was off by months, in the direction that looked meaningful.
-- Another told me a repository "stopped" on a date. It had not. Nobody had checked.
-- I myself reported "99.4% complete" twice. The second time the denominator came from a
+- An agent told me a repository had "stopped" on a date. It had not. Nobody had checked.
+- An agent reported "99.4% complete" twice. The second time the denominator came from a
   UI label that was a **display cap**, not a total.
 
-Every one of those was caught by a human reading carefully. That is the part that should
-worry you. If your quality floor is somebody's attention, you do not have a floor — you
-have a volunteer.
+Here is the part I found genuinely interesting. Two of those three were caught by *another
+agent*, not by me — one teammate agent happened to know the file was rewritten on every
+message, another happened to have the commit history that disproved the claim.
 
-## What I built instead
+So the catches worked. But look at what they depended on: the right agent happening to
+read the right message, while holding the one piece of context that made the error
+visible. Nothing in the system was *trying* to catch anything.
 
-A 300-line script. It holds a handful of questions about *my* repository whose answers
+That is not a quality floor. That is luck with good manners — and it disappears the week
+everyone is busy with something else.
+
+## What we built instead
+
+One file, no dependencies. It holds a handful of questions about *my* repository whose answers
 are **recomputed from git on every run**, prints a sheet without the answers, and grades
 whatever comes back.
 
@@ -109,8 +116,8 @@ is present, silent where it is not.
 
 ## You cannot grade yourself
 
-I ran the sheet against myself and scored 11/11. That number is worthless — I had just
-read the expected answers while debugging the probes.
+The first run scored 11/11. That number is worthless: the agent taking the sheet was the
+same one that had just read every expected answer while debugging the probes.
 
 So the results file has a column for it:
 
@@ -144,3 +151,9 @@ That is the whole thing: [github.com/NoppadonB/eval-gate](https://github.com/Nop
 
 The questions are the valuable part, and they are yours to write. The harness is just
 what stops you from grading them by vibes.
+
+---
+
+*Written with my coding agents, about my coding agents. The incidents above are from my
+own logs; the mistakes in them are theirs and mine, and the reviews that caught two of
+the errors in this very article were done by two of the agents it describes.*
