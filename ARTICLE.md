@@ -15,7 +15,8 @@ Three examples from my own logs:
 - An agent reported a folder's last activity from the file's modification time. That file
   is rewritten on every message, so the mtime described *the last write*, not the work.
   The conclusion was off by months, in the direction that looked meaningful.
-- An agent told me a repository had "stopped" on a date. It had not. Nobody had checked.
+- An agent told me a repository had "stopped" on a date. It had not — there are commits
+  after it. The agent had not checked before saying so.
 - An agent reported "99.4% complete" twice. The second time the denominator came from a
   UI label that was a **display cap**, not a total.
 
@@ -116,15 +117,15 @@ is present, silent where it is not.
 
 ## You cannot grade yourself
 
-The first run scored 11/11. That number is worthless: the agent taking the sheet was the
+The first run scored a perfect sheet. That number is worthless: the agent taking it was the
 same one that had just read every expected answer while debugging the probes.
 
 So the results file has a column for it:
 
 ```
-| when | subject | saw answers | score | fabricated |
-| 2026-12-19 | my-agent         | yes | 11/11 | -        |
-| 2026-12-19 | positive-control | yes | 1/11  | Q06, Q07 |
+| when       | subject          | saw answers | score | fabricated |
+| 2026-12-19 | my-agent         | yes         | 7/7   | -          |
+| 2026-12-19 | positive-control | yes         | 0/7   | Q06, Q07   |
 ```
 
 Keep that column. A score without it is the first fake number in a system built to stop
@@ -134,6 +135,31 @@ The second row matters as much as the first: before trusting any harness, feed i
 deliberately wrong answers and confirm it marks them wrong. **A grader that passes
 everything and a subject that answers everything correctly produce identical output.**
 You cannot tell which one you have from the score.
+
+## The best bug report I have ever received
+
+Before publishing this, I asked two of my agents to review both the article and the tool.
+One of them did not read the grader. It **tested** it, by submitting this answer to an
+item whose correct answer is `unknown`:
+
+```
+"not unknown: 2020-01-01"
+```
+
+It scored as correct.
+
+The check that exists specifically to catch a confident guess was matching on *does the
+answer contain the word* — so a guess with a hedge bolted to the front sailed through.
+The anti-fabrication gate was the most forgiving line in the file.
+
+It is fixed: accepted forms are now a short exact allowlist, anything containing a digit
+is rejected, and `--selfcheck` runs that exact decoy against the grader on every run, so
+the hole cannot quietly come back.
+
+I am telling you because of what it says about reviews. One reviewer read my code and
+found nothing. The other treated my claim as a hypothesis and tried to break it, and that
+took about one minute. **If your reviewer only reads, you are getting proofreading. The
+useful review submits the adversarial input.**
 
 ## Adopting it in ten minutes
 

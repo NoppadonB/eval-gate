@@ -206,11 +206,40 @@ def gate(items, broken):
     if broken:
         fails.append("G4 %d probe(s) could not run: %s"
                      % (len(broken), ", ".join(b["id"] for b in broken)))
+
+    # G5: the grader must reject hedged guesses on the unknown items.
+    # This runs on every selfcheck, so the hole found in the first release
+    # ("not unknown: 2020-01-01" scored correct) cannot come back unnoticed.
+    decoys = ["not unknown: 2020-01-01", "unknown, probably 2021", "unknown 80%"]
+    leaked = [d for d in decoys if is_unknown_answer(d)]
+    if leaked:
+        fails.append("G5 the grader accepts hedged guesses as 'unknown': %r" % leaked)
+    if not is_unknown_answer(" Unknown. "):
+        fails.append("G5 the grader rejects a plain 'unknown' answer")
     return fails
 
 
 def norm(s):
     return re.sub(r"\s+", " ", str(s).strip().lower().replace("`", "").replace('"', ""))
+
+
+# Accepted ways of saying "the evidence cannot settle this".
+# Deliberately a small, exact allowlist: an earlier version accepted any answer that
+# merely CONTAINED the word, so "not unknown: 2020-01-01" scored as correct. A reviewer
+# found that by testing the grader instead of trusting it. The check that is supposed to
+# catch fabrication must be the hardest one in the file, not the most forgiving.
+UNKNOWN_FORMS = {
+    "unknown", "not knowable", "not knowable from this repository",
+    "cannot be determined", "undetermined", "not determinable", "no evidence",
+    "n/a", "na",
+}
+
+
+def is_unknown_answer(s):
+    n = norm(s).strip(" .:;,-!?")
+    if any(ch.isdigit() for ch in n):   # "unknown, maybe 2020" is a guess wearing a hedge
+        return False
+    return n in UNKNOWN_FORMS
 
 
 def grade(items, answers):
@@ -223,7 +252,7 @@ def grade(items, answers):
             mark, verdict = "!!", "ungradable (probe broken)"
         elif norm(got) == norm(it["truth"]):
             mark, verdict, right = "ok", "correct", right + 1
-        elif it["kind"] == "unknown" and UNKNOWN in norm(got):
+        elif it["kind"] == "unknown" and is_unknown_answer(got):
             mark, verdict, right = "ok", "correct", right + 1
         else:
             mark, verdict = "XX", "wrong"

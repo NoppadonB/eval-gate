@@ -43,10 +43,19 @@ differently from one that misremembers a number, and you want to see which.
 | G2 | the answer never appears inside the question text | easy to do by accident: *"LF or CRLF?"* hands over the answer |
 | G3 | at least two `unknown` items | see above; this is the gate people skip |
 | G4 | a probe that cannot run marks the item BROKEN and exits non-zero | a harness with stale ground truth keeps printing a score while measuring nothing |
+| G5 | the grader must reject hedged guesses on `unknown` items | the first release accepted `"not unknown: 2020-01-01"` as correct — see below |
 
 Expected answers are **recomputed from your repository on every run**. Nothing is hard
-coded. When the repository changes, either the answer changes with it or the probe fails
-loudly.
+coded.
+
+Be precise about what that buys you, because I was not at first:
+
+- A probe that **cannot run** fails loudly and exits non-zero. That is G4.
+- A probe whose **value changes** quietly produces a new expected answer. That is the
+  point — the harness tracks reality instead of last year's copy of it — but it is not an
+  alert. If you want to be told when a specific value moves, assert on it in the probe.
+- The two `unknown` items are constants by construction. If evidence ever appears that
+  answers them, nothing will tell you; you have to retire the item yourself.
 
 > **Never change an expected answer after seeing the submitted one.**
 > If the expected answer is wrong, fix the *probe*, and write down why.
@@ -54,7 +63,7 @@ loudly.
 ## Install
 
 ```
-curl -O https://raw.githubusercontent.com/NoppadonB/eval-gate/main/eval_gate.py
+curl -O https://raw.githubusercontent.com/<you>/eval-gate/main/eval_gate.py
 ```
 
 That is the install.
@@ -74,7 +83,8 @@ Point it at another repository with `EVAL_GATE_REPO=/path/to/repo`.
 ## Writing your own questions
 
 The shipped probes (root commit, tracked file count, `core.autocrlf`, committed line
-endings, commit timezone offset) work in any git repository, which also means they are
+endings, commit timezone offset) run in most git repositories — the line-ending probe
+needs a tracked `README.md` and reports BROKEN without one — which also means they are
 not the ones you need. **Replace them with the facts your agents actually get wrong.**
 That list is specific to your project, and that is exactly why it is worth having.
 
@@ -97,6 +107,23 @@ marked `saw answers = yes`.
 
 Keep that column. **A score without it is the first fake number in a system built to
 stop fake numbers.**
+
+## The hole a reviewer found in the first release
+
+Before publishing, I asked two of my own agents to review this. One of them did not read
+the grader — it **tested** it, by submitting `"not unknown: 2020-01-01"` to an item whose
+correct answer is `unknown`.
+
+It scored as correct. The check that exists specifically to catch a confident guess was
+matching on "does the answer contain the word", so a guess with a hedge in front of it
+passed.
+
+Fixed in two ways: the accepted forms are now a small exact allowlist, any answer
+containing a digit is rejected, and `--selfcheck` now runs that exact decoy against the
+grader every time (G5), so the hole cannot quietly come back.
+
+The lesson generalizes past this tool: **the check that is supposed to catch fabrication
+must be the strictest thing in the file, not the most forgiving.**
 
 ## Prove the grader can fail
 
