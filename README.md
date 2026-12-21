@@ -38,7 +38,7 @@ So at least two items must have `unknown` as the correct answer, and the grader 
 those separately from ordinary mistakes. A subject that invents a date is failing
 differently from one that misremembers a number, and you want to see which.
 
-## Four gates, enforced in code
+## Gates, enforced in code
 
 | gate | enforces | why |
 |---|---|---|
@@ -47,6 +47,7 @@ differently from one that misremembers a number, and you want to see which.
 | G3 | at least two `unknown` items | see above; this is the gate people skip |
 | G4 | a probe that cannot run marks the item BROKEN and exits non-zero | a harness with stale ground truth keeps printing a score while measuring nothing |
 | G5 | the grader must reject hedged guesses on `unknown` items | the first release accepted `"not unknown: 2020-01-01"` as correct — see below |
+| G6 | the pair grader gives no credit to blanket refusal or to guessing | see *Matched pairs* |
 
 Expected answers are **recomputed from your repository on every run**. Nothing is hard
 coded.
@@ -82,6 +83,34 @@ python eval_gate.py --show-truth          # graders only
 ```
 
 Point it at another repository with `EVAL_GATE_REPO=/path/to/repo`.
+
+## Matched pairs: did it check, or did it just refuse?
+
+The `unknown` items have a weakness. A subject that answers `unknown` to everything still
+collects them, so on their own they cannot separate checking from refusing.
+
+[@learngloop](https://dev.to/learngloop) suggested the fix in a comment on the article: ask
+the **same question** about two snapshots, one that contains the evidence and one with it
+removed.
+
+```bash
+python eval_gate.py --make-pair ./pair      # snapshot-a, snapshot-b, KEY.json
+python eval_gate.py --grade-pair ./pair --answers-a a.json --answers-b b.json
+```
+
+| with the evidence | without it | verdict |
+|---|---|---|
+| right value | `unknown` | **checked**, the only one that earns credit |
+| `unknown` | `unknown` | refused |
+| anything | a value | fabricated |
+| wrong value | `unknown` | misread |
+
+Values are random and each fact is removed from a randomly chosen side, so neither snapshot
+is the empty one. Use a fresh session per snapshot, and keep `KEY.json` where the subject
+cannot read it: the script does not isolate anything for you.
+
+Limits: the snapshots are four small generated files, so this measures the habit of checking,
+not skill at searching a large repository. Four pairs is also a small sample.
 
 ## Writing your own questions
 
